@@ -7,6 +7,7 @@ import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 import { SiteSettingsProvider } from "@/data/site";
+import { LisaChatWidget } from "@/components/lisa/LisaChatWidget";
 
 const Home = lazy(() => import("@/pages/Home"));
 const About = lazy(() => import("@/pages/About"));
@@ -74,6 +75,7 @@ export default function App() {
             </Suspense>
           </main>
           <Footer />
+          <LisaChatWidget />
         </div>
       </SiteSettingsProvider>
     </BrowserRouter>
