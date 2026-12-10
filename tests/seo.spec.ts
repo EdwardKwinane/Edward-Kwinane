@@ -83,13 +83,15 @@ test.describe("social and search metadata", () => {
         };
       });
 
-      const origin = new URL(page.url()).origin;
+      const siteOrigin = "https://edward-kwinane.vercel.app";
 
       const expected = EXPECTED[route];
       expect(meta.title).toBe(expected.title);
       expect(meta.description).toBe(expected.description);
       expect(meta.canonicalCount).toBe(1);
-      expect(meta.canonical).toBe(`${origin}${route}`);
+      // Canonical/OG URLs use the established production origin (matches
+      // index.html, sitemap, prerendered initial HTML, and JSON-LD).
+      expect(meta.canonical).toBe(`${siteOrigin}${route}`);
 
       expect(meta.ogTitle).toBe(expected.title);
       expect(meta.ogDescription).toBe(expected.description);
@@ -98,7 +100,7 @@ test.describe("social and search metadata", () => {
 
       // Share previews need an absolute URL; a relative path resolves against
       // the scraper's own origin and produces a broken card.
-      expect(meta.ogImage).toBe(`${origin}/og-image.png`);
+      expect(meta.ogImage).toBe(`${siteOrigin}/og-image.png`);
       expect(meta.ogImageWidth).toBe("1200");
       expect(meta.ogImageHeight).toBe("630");
       expect(meta.ogImageAlt).toBe(expected.title);
@@ -137,6 +139,6 @@ test.describe("social and search metadata", () => {
     expect(after.canonical).toBe(1);
     expect(after.ogImage).toBe(1);
     expect(after.structured).toBe(1);
-    expect(after.canonicalHref).toBe(`${new URL(page.url()).origin}/about`);
+    expect(after.canonicalHref).toBe("https://edward-kwinane.vercel.app/about");
   });
 });

@@ -14,6 +14,9 @@ import { formatDate } from "@/lib/utils";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { ErrorState } from "@/components/ui/ErrorState";
 
+const SITE_ORIGIN = "https://edward-kwinane.vercel.app";
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+
 function ContentBlock({ block }: { block: NonNullable<BlogPost["content"]>[number] }) {
   switch (block.type) {
     case "p":
@@ -230,15 +233,17 @@ export default function BlogDetail() {
   const { post, related } = phase;
   const dateLabel = formatDate(post.date);
 
+  const socialImage = post.coverImage || DEFAULT_OG_IMAGE;
+
   const articleSchema = {
     "@type": "Article",
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date || undefined,
     author: { "@type": "Person", name: post.author },
-    publisher: { "@id": `${window.location.origin}/#person` },
-    mainEntityOfPage: `${window.location.origin}/blog/${post.slug}`,
-    image: `${window.location.origin}/og-image.png`,
+    publisher: { "@id": `${SITE_ORIGIN}/#person` },
+    mainEntityOfPage: `${SITE_ORIGIN}/blog/${post.slug}`,
+    image: socialImage,
     keywords: post.tags.join(", ") || undefined,
   };
 
@@ -263,6 +268,8 @@ export default function BlogDetail() {
         description={post.excerpt}
         path={`/blog/${post.slug}`}
         type="article"
+        image={post.coverImage}
+        imageAlt={post.coverImageAlt}
         structuredData={[articleSchema, breadcrumbSchema]}
       />
       <section className="bg-surface pt-32 pb-12 lg:pt-40">
@@ -298,6 +305,26 @@ export default function BlogDetail() {
               </span>
             </div>
           </div>
+
+          {post.coverImage && (
+            <figure className="mt-10 lg:mt-12">
+              <div className="overflow-hidden rounded-2xl border border-surface-pale3 bg-surface-pale">
+                <img
+                  src={post.coverImage}
+                  alt={post.coverImageAlt ?? ""}
+                  width={1200}
+                  height={675}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="aspect-[16/9] h-auto w-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.closest("figure")?.remove();
+                  }}
+                />
+              </div>
+            </figure>
+          )}
         </Container>
       </section>
 
