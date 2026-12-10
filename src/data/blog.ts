@@ -15,6 +15,10 @@ export interface BlogPost {
   subtitle: string;
   category: BlogCategory;
   excerpt: string;
+  /** Optional SEO title override; falls back to `title` when empty. */
+  seoTitle?: string;
+  /** Optional SEO description override; falls back to `excerpt` when empty. */
+  seoDescription?: string;
   author: string;
   date: string;
   readingTime: string;

@@ -115,11 +115,24 @@ function fsReaddirSafe(dir) {
 function buildHtml(template, post) {
   const slug = post?.slug;
   if (!isSafeSlug(slug)) return null;
-  const titleBase = (post.seoTitle || post.title || "Article").trim();
-  const fullTitle = titleBase === "Edward Kwinane — AI Engineer & Digital Architect"
-    ? titleBase
-    : `${titleBase} — Edward Kwinane`;
-  const description = (post.seoDescription || post.excerpt || "Article by Edward Kwinane.").trim();
+  // Shared SEO selection rule (must match src/pages/BlogDetail.tsx):
+  // seoTitle -> title and seoDescription -> excerpt, ignoring empty values.
+  const titleBase =
+    (typeof post.seoTitle === "string" && post.seoTitle.trim() ? post.seoTitle.trim() : "") ||
+    (typeof post.title === "string" && post.title.trim() ? post.title.trim() : "") ||
+    "Article";
+  // Match Seo.tsx suffix rule: titles naming the site/owner are already complete.
+  const fullTitle =
+    titleBase === "Edward Kwinane — AI Engineer & Digital Architect" ||
+    titleBase.includes("Edward Kwinane")
+      ? titleBase
+      : `${titleBase} — Edward Kwinane`;
+  const description =
+    (typeof post.seoDescription === "string" && post.seoDescription.trim()
+      ? post.seoDescription.trim()
+      : "") ||
+    (typeof post.excerpt === "string" && post.excerpt.trim() ? post.excerpt.trim() : "") ||
+    "Article by Edward Kwinane.";
   const url = `${ORIGIN}/blog/${slug}`;
   // Social preview image rules (must match client-side Seo/BlogDetail):
   // use coverImage when available; otherwise fall back to site-wide OG image.

@@ -235,10 +235,17 @@ export default function BlogDetail() {
 
   const socialImage = post.coverImage || DEFAULT_OG_IMAGE;
 
+  // Shared SEO selection rule (must match scripts/prerender-blog-meta.mjs):
+  // seoTitle -> title and seoDescription -> excerpt, ignoring empty values.
+  // Seo.tsx applies the site-name suffix to the title for document/OG/Twitter.
+  const seoTitle = post.seoTitle?.trim() || post.title;
+  const seoDescription =
+    post.seoDescription?.trim() || post.excerpt?.trim() || "Article by Edward Kwinane.";
+
   const articleSchema = {
     "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
+    headline: seoTitle,
+    description: seoDescription,
     datePublished: post.date || undefined,
     author: { "@type": "Person", name: post.author },
     publisher: { "@id": `${SITE_ORIGIN}/#person` },
@@ -264,8 +271,8 @@ export default function BlogDetail() {
   return (
     <>
       <Seo
-        title={post.title}
-        description={post.excerpt}
+        title={seoTitle}
+        description={seoDescription}
         path={`/blog/${post.slug}`}
         type="article"
         image={post.coverImage}
