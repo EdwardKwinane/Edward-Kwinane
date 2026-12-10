@@ -6,6 +6,10 @@ interface SeoProps {
   description?: string;
   path?: string;
   type?: "website" | "article";
+  /** Absolute image URL for social previews. Falls back to the site OG image. */
+  image?: string;
+  /** Alt text for the social preview image. */
+  imageAlt?: string;
   /** JSON-LD graph nodes for this route. Replaces the previous route's data. */
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
   /**
@@ -16,6 +20,7 @@ interface SeoProps {
   noindex?: boolean;
 }
 
+const SITE_ORIGIN = "https://edward-kwinane.vercel.app";
 const OG_IMAGE = "/og-image.png";
 
 function setMeta(attr: "name" | "property", key: string, content: string) {
@@ -26,6 +31,10 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
     document.head.appendChild(el);
   }
   el.setAttribute("content", content);
+}
+
+function removeMeta(attr: "name" | "property", key: string) {
+  document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)?.remove();
 }
 
 /**
@@ -68,6 +77,8 @@ export default function Seo({
   description,
   path = "/",
   type = "website",
+  image,
+  imageAlt,
   structuredData,
   noindex = false,
 }: SeoProps) {
@@ -124,10 +135,16 @@ export default function Seo({
       title === settings.siteTitle ? title : `${title} — ${settings.ownerName}`;
     document.title = fullTitle;
 
-    // Derived from the live origin rather than hard-coded, so this keeps working
-    // if a custom domain is attached to the deployment later.
-    const url = `${window.location.origin}${path}`;
-    const imageUrl = `${window.location.origin}${OG_IMAGE}`;
+    // Canonical/OG URLs use the established production origin so sitemap,
+    // prerendered initial HTML, client-side metadata, and JSON-LD agree.
+    // Preview deployments still render, but their metadata canonically points
+    // to production (same convention as index.html/sitemap).
+    const url = `${SITE_ORIGIN}${path}`;
+    const defaultImageUrl = `${SITE_ORIGIN}${OG_IMAGE}`;
+    const isAbsoluteImage = !!image && /^https?:\/\//i.test(image);
+    const imageUrl = isAbsoluteImage ? image : defaultImageUrl;
+    const resolvedImageAlt = imageAlt?.trim() || fullTitle;
+    const isDefaultImage = imageUrl === defaultImageUrl;
 
     setCanonical(url);
     setMeta("name", "description", metaDescription);
@@ -137,14 +154,19 @@ export default function Seo({
     setMeta("property", "og:url", url);
     setMeta("property", "og:site_name", settings.ownerName);
     setMeta("property", "og:image", imageUrl);
-    setMeta("property", "og:image:width", "1200");
-    setMeta("property", "og:image:height", "630");
-    setMeta("property", "og:image:alt", fullTitle);
+    setMeta("property", "og:image:alt", resolvedImageAlt);
+    if (isDefaultImage) {
+      setMeta("property", "og:image:width", "1200");
+      setMeta("property", "og:image:height", "630");
+    } else {
+      removeMeta("property", "og:image:width");
+      removeMeta("property", "og:image:height");
+    }
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", fullTitle);
     setMeta("name", "twitter:description", metaDescription);
     setMeta("name", "twitter:image", imageUrl);
-    setMeta("name", "twitter:image:alt", fullTitle);
+    setMeta("name", "twitter:image:alt", resolvedImageAlt);
 
     // Every route carries a Person node for the owner; route-specific nodes are
     // appended, so a page only declares what is unique to it.

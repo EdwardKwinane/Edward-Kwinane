@@ -15,7 +15,11 @@ export function urlFor(source: SanityImageSource) {
 /** Full image URL for a specific width (keeps payloads proportional to layout). */
 export function imageUrl(source: SanityImageSource | undefined | null, width = 1200) {
   if (!source) return undefined;
-  return urlFor(source).width(width).auto("format").url();
+  try {
+    return urlFor(source).width(width).auto("format").url();
+  } catch {
+    return undefined;
+  }
 }
 
 /** Smaller variant used for cards and previews. */
