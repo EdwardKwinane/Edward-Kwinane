@@ -446,6 +446,12 @@ function mapBlogPostBody(p: SanityPost): BlogPost | null {
   if (!base) return null;
   return {
     ...base,
+    seoTitle:
+      typeof p.seoTitle === "string" && p.seoTitle.trim() ? p.seoTitle.trim() : undefined,
+    seoDescription:
+      typeof p.seoDescription === "string" && p.seoDescription.trim()
+        ? p.seoDescription.trim()
+        : undefined,
     body: Array.isArray(p.body) ? p.body : undefined,
     tableOfContents: tableOfContentsFromBody(p.body),
     readingTime: p.estimatedReadingTime
