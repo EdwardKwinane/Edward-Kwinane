@@ -90,7 +90,12 @@ async function fetchPosts() {
   }`;
   const url = `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?perspective=published&query=${encodeURIComponent(query)}`;
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Sanity responded ${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    const msg = `Sanity responded ${res.status} ${res.statusText}`;
+    if (strict) throw new Error(msg);
+    console.warn(`prerender-blog-meta: ${msg} — skipping (set --strict to fail build)`);
+    return null;
+  }
   const { result } = await res.json();
   return Array.isArray(result) ? result : [];
 }
@@ -163,6 +168,7 @@ if (!projectId) {
 
 const template = readFileSync(INDEX, "utf-8");
 const posts = await fetchPosts();
+if (posts === null) process.exit(0);
 const builtPosts = [];
 const seen = new Set();
 for (const post of posts) {
